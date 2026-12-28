@@ -819,7 +819,7 @@
         createSegmentedBar,
         filterMarkedRows,
         createWalletConnectBox,
-        isLocalPreview: isLocalPreviewHostname(window.location.hostname),
+        isLocalPreview: window.TDSPSiteConfig?.proxyApi === true || isLocalPreviewHostname(window.location.hostname),
         fetchResponse,
         fetchJson,
         loadDetail,

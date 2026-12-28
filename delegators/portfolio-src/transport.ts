@@ -1,4 +1,5 @@
-export const apiBase=['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)?'/api/portfolio':'https://api.tdsp.online/api/portfolio';
+import {getPortfolioApiBase,portfolioUsesProxy} from './api-origin';
+export const apiBase=getPortfolioApiBase(location.hostname,portfolioUsesProxy());
 import {acceptRenewedSession} from './session';
 import {requestWithPortfolioLimit} from './portfolio-limit';
 let activeRole:'delegator'|'admin'='delegator';

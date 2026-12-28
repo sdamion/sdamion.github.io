@@ -15,3 +15,8 @@ assert.equal(assetImageUrl(['ipfs://ipfs/','Qmabc']),'https://gateway.pinata.clo
 assert.equal(assetImageUrl('https://dweb.link/ipfs/Qmabc'),'https://gateway.pinata.cloud/ipfs/Qmabc');
 assert.equal(assetImageUrl('https://asset-logos.minswap.org/token'),'https://asset-logos.minswap.org/token');
 for(const input of ['',null,{},'javascript:alert(1)','http://example.com/image','https://user:secret@example.com/image'])assert.equal(assetImageUrl(input),null);
+const cachedImage=`/api/portfolio/images/${'a'.repeat(64)}.png`;
+assert.equal(assetImageUrl(cachedImage),`https://api.tdsp.online${cachedImage}`);
+Object.assign(globalThis,{TDSPRuntime:{isLocalPreview:true}});
+assert.equal(assetImageUrl(cachedImage),cachedImage);
+delete (globalThis as typeof globalThis & {TDSPRuntime?:unknown}).TDSPRuntime;

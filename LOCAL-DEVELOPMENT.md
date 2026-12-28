@@ -31,5 +31,7 @@ automated tests so the development server stays available.
 The preview server only serves supported website asset types. Repository
 dotfiles, dependency directories, tests, Portfolio source files and symlinks
 outside the website are blocked. Requests must use localhost, a loopback IP,
-or the exact hostname/IP configured in `HOST`. Cross-origin browser requests
+or the exact hostname/IP configured in `HOST`, `ALLOWED_HOSTS` or `PUBLIC_ORIGIN`. Cross-origin browser requests
 are rejected; use the preview URL above instead of opening `index.html` directly.
+
+For a container image and Unraid deployment instructions, see [UNRAID.md](UNRAID.md).

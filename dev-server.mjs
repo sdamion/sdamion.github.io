@@ -9,6 +9,11 @@ import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.PORT || 8000);
 const HOST = process.env.HOST || '127.0.0.1';
+const ALLOWED_HOSTS = new Set((process.env.ALLOWED_HOSTS || '').split(',').map(host => host.trim().toLowerCase()).filter(Boolean));
+const PUBLIC_ORIGIN = process.env.PUBLIC_ORIGIN ? new URL(process.env.PUBLIC_ORIGIN) : null;
+if (PUBLIC_ORIGIN && (!['http:', 'https:'].includes(PUBLIC_ORIGIN.protocol) || PUBLIC_ORIGIN.username || PUBLIC_ORIGIN.password || PUBLIC_ORIGIN.pathname !== '/' || PUBLIC_ORIGIN.search || PUBLIC_ORIGIN.hash)) {
+  throw new Error('PUBLIC_ORIGIN must be an HTTP(S) origin without credentials, path, query or fragment.');
+}
 const ROOT = resolve(import.meta.dirname);
 const UPSTREAM_TIMEOUT_MS = Number(process.env.UPSTREAM_TIMEOUT_MS || 5_000);
 const AI_UPSTREAM_TIMEOUT_MS = Number(process.env.AI_UPSTREAM_TIMEOUT_MS || 130_000);
@@ -582,9 +587,10 @@ async function serveStatic(pathname, res) {
 export const server = createServer(async (req, res) => {
   let url;
   try {
-    const origin = new URL(`http://${req.headers.host || 'localhost'}`);
+    let origin = new URL(`http://${req.headers.host || 'localhost'}`);
+    if (PUBLIC_ORIGIN && origin.host === PUBLIC_ORIGIN.host) origin = PUBLIC_ORIGIN;
     url = new URL(req.url || '/', origin);
-    const hosts = new Set(['localhost', '127.0.0.1', '[::1]', HOST]);
+    const hosts = new Set(['localhost', '127.0.0.1', '[::1]', HOST, ...ALLOWED_HOSTS, ...(PUBLIC_ORIGIN ? [PUBLIC_ORIGIN.hostname] : [])]);
     if (!hosts.has(origin.hostname) || url.origin !== origin.origin || (req.headers.origin && req.headers.origin !== origin.origin)) throw new Error('Untrusted local origin');
   } catch {
     res.writeHead(403);res.end('Forbidden');return;
@@ -592,6 +598,10 @@ export const server = createServer(async (req, res) => {
   const route = proxyRoutes[url.pathname];
 
   try {
+    if (/^\/api\/portfolio\/images\/[a-f0-9]{64}\.(png|jpg|gif|webp)$/.test(url.pathname) && req.method === 'GET') {
+      await proxyRequest(`${TDSP_API_ORIGIN}${url.pathname}`, res);
+      return;
+    }
     if (url.pathname.startsWith('/api/portfolio/')) {
       if (!/^\/api\/portfolio\/(session|cardano|markets|price|historical-prices|historical-btc-prices|historical-fx-prices|vault|auth\/(?:config|passkeys\/(?:register|login)\/(?:options|verify)|dashboard\/session|logout))$/.test(url.pathname) || !['GET', 'POST'].includes(req.method)) {
         sendJson(res, 404, { error: 'Portfolio endpoint not found' });

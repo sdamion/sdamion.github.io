@@ -1,0 +1,30 @@
+services:
+  tdsp-website:
+    image: tdsp-website:local
+    platform: linux/amd64
+    container_name: tdsp-website
+    restart: unless-stopped
+    init: true
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8080"
+      TDSP_API_ORIGIN: "https://koios.seedorf.it"
+      PUBLIC_ORIGIN: "${TDSP_PUBLIC_ORIGIN:-https://info.seedorf.it}"
+      ALLOWED_HOSTS: "info.seedorf.it,192.168.1.192"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      br0:
+        ipv4_address: 192.168.1.192
+
+networks:
+  br0:
+    external: true

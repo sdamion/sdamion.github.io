@@ -1,3 +1,5 @@
+import {portfolioUsesProxy} from './api-origin.ts';
+
 export function assetImageCandidates(id:string,metadata:unknown[]=[]):string[]{
   const urls=metadata.map(assetImageUrl).filter((url):url is string=>url!==null);
   for(const url of [...urls]){
@@ -17,7 +19,7 @@ export function assetImageUrl(value:unknown):string|null{
   const source=text.trim();
   if(!source)return null;
   if(source.length<=524310&&/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/.test(source))return source;
-  if(/^\/api\/portfolio\/images\/[a-f0-9]{64}\.(png|jpg|gif|webp)$/.test(source))return `https://api.tdsp.online${source}`;
+  if(/^\/api\/portfolio\/images\/[a-f0-9]{64}\.(png|jpg|gif|webp)$/.test(source))return portfolioUsesProxy()?source:`https://api.tdsp.online${source}`;
   if(source.startsWith('ipfs://')){
     const path=source.slice(7).replace(/^ipfs\//,'');
     if(!/^[a-zA-Z0-9]+(?:\/[a-zA-Z0-9._~-]+)*$/.test(path)||path.split('/').some(part=>part==='.'||part==='..'))return null;
