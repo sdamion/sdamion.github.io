@@ -8,6 +8,12 @@ PORT=8011 node dev-server.mjs
 
 Open <http://127.0.0.1:8011/>.
 
+To use the Seedorf backend instead, run:
+
+```sh
+TDSP_API_ORIGIN=https://koios.seedorf.it PORT=8011 node dev-server.mjs
+```
+
 The local website uses the same live backend as the public website:
 `https://api.tdsp.online`. The local server forwards the API requests, including
 Ask AI, so you do not need Unraid IP addresses, a local backend or local Ollama.

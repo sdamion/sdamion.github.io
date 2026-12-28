@@ -99,7 +99,7 @@ function isLocalApiHost(hostname) {
 function isAllowedApiUrl(value) {
   try {
     const url = new URL(String(value || '').trim());
-    if (url.protocol === 'https:' && ['api.tdsp.online', 'www.thedutchstakepool.com'].includes(url.hostname.toLowerCase())) return true;
+    if (url.protocol === 'https:' && ['api.tdsp.online', 'www.thedutchstakepool.com', 'koios.seedorf.it'].includes(url.hostname.toLowerCase())) return true;
     return (url.protocol === 'http:' || url.protocol === 'https:') && isLocalApiHost(url.hostname);
   } catch {
     return false;
@@ -109,7 +109,7 @@ function isAllowedApiUrl(value) {
 function normalizeAllowedApiUrl(value, name) {
   const candidate = String(value || '').trim();
   if (isAllowedApiUrl(candidate)) return candidate;
-  throw new Error(`${name} must use localhost, 192.168.1.x, 192.168.4.x for tests or ${PUBLIC_TDSP_API_ORIGIN}.`);
+  throw new Error(`${name} must use localhost, 192.168.1.x, 192.168.4.x for tests, ${PUBLIC_TDSP_API_ORIGIN} or https://koios.seedorf.it.`);
 }
 
 function normalizeAllowedApiOrigin(value, name) {
